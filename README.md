@@ -1,8 +1,10 @@
 # 燃油车与新能源车二手保值率衰减曲线对比数据分析项目设计与实现
 
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12+-1E40AF.svg)](https://www.python.org/)
-[![Pyodide Lab](https://img.shields.io/badge/Online_Python_Lab-Pyodide_WASM-0D9488.svg)](./web/static/lab.html)
+[![Live Site](https://img.shields.io/badge/Live_Demo-carlab.zhong2.fun-0D9488.svg)](https://carlab.zhong2.fun/)
 [![SQLite](https://img.shields.io/badge/Dataset-15%2C697_Raw_%2F_13%2C775_Clean-6D28D9.svg)](./data/)
+
+> **在线访问**：https://carlab.zhong2.fun/ （含 5 标签页科研分析看板与浏览器内真运行 Python 代码实验室）
 
 重庆大学经济与工商管理学院《Python 数据分析》课程综合项目（指导教师：李勇 教授）。
 
