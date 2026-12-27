@@ -1,0 +1,448 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>车值计量实验室 · 燃油与新能源二手保值率分析系统</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/katex/katex.min.css" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="./assets/echarts.min.js"></script>
+  <script src="./assets/katex/katex.min.js"></script>
+</head>
+<body>
+  <!-- Single-Line App Header with 5 Focused Tabs -->
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <path d="M3 3v18h18" />
+            <path d="M6 8c4 1 7 4 14 8" />
+            <path d="M6 12c3 3 6 6 14 7" stroke-dasharray="2.5 2.5" stroke="#0D9488" />
+          </svg>
+        </span>
+        <span class="brand-name">车值计量实验室</span>
+        <span class="brand-sub">CQU · AutoResidual</span>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="功能模块标签页">
+        <button class="tab-btn active" role="tab" aria-selected="true" data-tab="curves" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+          <span>衰减曲线</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="stats" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+          <span>统计与热力</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="brands" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="8" cy="14" r="4"/><circle cx="16" cy="9" r="5"/></svg>
+          <span>品牌对比</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="simulator" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+          <span>决策模拟器</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-tab="explorer" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.7 4 3 9 3s9-1.3 9-3V5"/></svg>
+          <span>车源数据库</span>
+        </button>
+      </nav>
+
+      <div class="header-right">
+        <a href="./lab.html" class="btn btn-primary" style="padding:6px 12px;font-size:0.82rem;" title="打开在线运行 Python 代码实验室">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg>
+          <span>代码实验室</span>
+        </a>
+        <span id="dbChip" class="db-chip"><span class="db-dot"></span><span>13,775 实采</span></span>
+        <button id="openGalleryBtn" class="icon-btn" type="button" title="科研图集 (300 DPI & PyEcharts)" aria-label="打开科研图集">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/></svg>
+        </button>
+        <button id="themeToggle" class="icon-btn" type="button" title="切换明暗科研主题" aria-label="切换主题">
+          <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container workbench">
+    <!-- ==================================================================
+         TAB 1: 衰减曲线 (Decay Curves & Exponential Fitting)
+         ================================================================== -->
+    <section id="panel-curves" class="tab-panel active" role="tabpanel">
+      <div class="kpi-strip">
+        <div class="kpi-card">
+          <div class="kpi-label">有效实采车源</div>
+          <div id="kpiClean" class="kpi-num">13,775</div>
+          <div id="kpiRaw" class="kpi-meta">原始爬数 15,697 条</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">燃油车 · 3年保值率</div>
+          <div id="kpiIce" class="kpi-num">76.7%</div>
+          <div id="kpiIceMeta" class="kpi-meta">半衰期 7.6 年</div>
+        </div>
+        <div class="kpi-card hev">
+          <div class="kpi-label">混动/插混 · 3年保值率</div>
+          <div id="kpiHev" class="kpi-num">79.4%</div>
+          <div id="kpiHevMeta" class="kpi-meta">领先燃油 +2.7 pp</div>
+        </div>
+        <div class="kpi-card bev">
+          <div class="kpi-label">纯电车 · 3年保值率</div>
+          <div id="kpiBev" class="kpi-num">49.8%</div>
+          <div id="kpiBevMeta" class="kpi-meta">半衰期 2.6 年 · -27.0 pp</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <h2 class="card-title">
+            <span class="badge ice">Fig. 1</span>
+            <span id="curveTitle">1–8 年保值率衰减曲线</span>
+          </h2>
+          <div class="controls-row">
+            <div class="segmented" role="group" aria-label="价格带">
+              <button class="seg-btn active" data-tier="all" type="button">全部</button>
+              <button class="seg-btn" data-tier="budget" type="button">&lt;15万</button>
+              <button class="seg-btn" data-tier="mid" type="button">15–30万</button>
+              <button class="seg-btn" data-tier="luxury" type="button">30万+</button>
+            </div>
+            <div class="segmented" role="group" aria-label="视图模式">
+              <button class="seg-btn active" data-mode="curve" type="button">衰减曲线</button>
+              <button class="seg-btn" data-mode="marginal" type="button">年度折损</button>
+              <button class="seg-btn" data-mode="gap" type="button">油电剪刀差</button>
+            </div>
+            <button id="toggleFitBtn" class="toggle-chip on" type="button">指数拟合线</button>
+            <button id="toggleBandBtn" class="toggle-chip on" type="button">IQR 区间</button>
+          </div>
+        </div>
+
+        <div id="depreciationChart" class="chart-xl"></div>
+
+        <!-- Interactive Car-Age Pinpoint Inspector -->
+        <div class="year-strip">
+          <div class="year-pills" id="yearPills" role="group" aria-label="点选车龄精查">
+            <button class="yr-pill" data-yr="0" type="button">1年</button>
+            <button class="yr-pill" data-yr="1" type="button">2年</button>
+            <button class="yr-pill active" data-yr="2" type="button">3年</button>
+            <button class="yr-pill" data-yr="3" type="button">4年</button>
+            <button class="yr-pill" data-yr="4" type="button">5年</button>
+            <button class="yr-pill" data-yr="5" type="button">6年</button>
+            <button class="yr-pill" data-yr="6" type="button">7年</button>
+            <button class="yr-pill" data-yr="7" type="button">8年</button>
+          </div>
+          <div class="year-readout">
+            <span class="yr-stat">燃油 <strong id="yrIce" style="color:#60A5FA">--</strong></span>
+            <span class="yr-stat">混动 <strong id="yrHev" style="color:#A78BFA">--</strong></span>
+            <span class="yr-stat">纯电 <strong id="yrBev" style="color:#2DD4BF">--</strong></span>
+            <span class="yr-stat">剪刀差 <strong id="yrGap" style="color:#FB923C">--</strong></span>
+          </div>
+        </div>
+
+        <!-- Compact 3-Column Equation Strip -->
+        <div class="formula-strip">
+          <div class="formula-pill">
+            <div class="formula-pill-top"><span class="badge ice">燃油 ICE</span><span id="fitIceR2" class="tabular">--</span></div>
+            <div id="fitIceEq" class="formula-code">--</div>
+            <div class="formula-sub"><span id="fitIceHalf">半衰期 --</span><span id="fitIceRmse">RMSE --</span></div>
+          </div>
+          <div class="formula-pill">
+            <div class="formula-pill-top"><span class="badge hev">混动 / 插混</span><span id="fitHevR2" class="tabular">--</span></div>
+            <div id="fitHevEq" class="formula-code">--</div>
+            <div class="formula-sub"><span id="fitHevHalf">半衰期 --</span><span id="fitHevRmse">RMSE --</span></div>
+          </div>
+          <div class="formula-pill">
+            <div class="formula-pill-top"><span class="badge bev">纯电 BEV</span><span id="fitBevR2" class="tabular">--</span></div>
+            <div id="fitBevEq" class="formula-code">--</div>
+            <div class="formula-sub"><span id="fitBevHalf">半衰期 --</span><span id="fitBevRmse">RMSE --</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         TAB 2: 统计与热力 (Statistical Tests, Econometrics & Heatmap)
+         ================================================================== -->
+    <section id="panel-stats" class="tab-panel" role="tabpanel">
+      <div class="panel-head">
+        <h2 class="panel-title">统计显著性检验 · 归因模型 · 联合热力曲面</h2>
+        <div class="panel-kpi-inline">
+          <span id="statChipT" class="badge gap">Welch t = 35.22 (p &lt; 0.001)</span>
+          <span id="statChipOls" class="badge ice">OLS R² = 0.606</span>
+          <span id="statChipRf" class="badge bev">RF CV R² = 0.781</span>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <!-- Left Interactive Statistical Panel -->
+        <div class="card">
+          <div class="card-top">
+            <h3 class="card-title"><span class="badge ice">Fig. 2</span><span id="statLeftTitle">关键车龄箱线分布</span></h3>
+            <div class="controls-row">
+              <div class="segmented" role="group" aria-label="统计图切换">
+                <button class="seg-btn active" data-stat-view="box" type="button">箱线检验</button>
+                <button class="seg-btn" data-stat-view="ols" type="button">OLS 归因</button>
+                <button class="seg-btn" data-stat-view="rf" type="button">随机森林</button>
+              </div>
+              <div id="boxYearGroup" class="segmented" role="group" aria-label="车龄">
+                <button class="seg-btn active" data-box-year="y1" type="button">1年</button>
+                <button class="seg-btn" data-box-year="y3" type="button">3年</button>
+                <button class="seg-btn" data-box-year="y5" type="button">5年</button>
+              </div>
+            </div>
+          </div>
+          <div id="statLeftChart" class="chart-lg"></div>
+          <div id="statLeftPills" class="stat-pills-row"></div>
+        </div>
+
+        <!-- Right Interactive Heatmap -->
+        <div class="card">
+          <div class="card-top">
+            <h3 class="card-title"><span class="badge bev">Fig. 3</span>车龄 × 里程二维热力曲面</h3>
+            <div class="segmented" role="group" aria-label="热力图动力">
+              <button class="seg-btn active" data-heat-energy="BEV" type="button">纯电 BEV</button>
+              <button class="seg-btn" data-heat-energy="ICE" type="button">燃油 ICE</button>
+              <button class="seg-btn" data-heat-energy="HEV_PHEV" type="button">混动/插混</button>
+            </div>
+          </div>
+          <div id="heatmapChart" class="chart-lg"></div>
+          <div class="stat-pills-row">
+            <span class="stat-pill">点击任意热力格可直达筛选车源</span>
+            <span class="stat-pill">里程边际折损：<strong style="color:var(--gap-color)">-1.84 pp / 万km</strong></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         TAB 3: 品牌对比 (Brand Quadrant + Live Brand-vs-Brand Comparator)
+         ================================================================== -->
+    <section id="panel-brands" class="tab-panel" role="tabpanel">
+      <div class="panel-head">
+        <h2 class="panel-title">品牌残值四象限 · 双品牌实证曲线 PK</h2>
+      </div>
+
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-top">
+            <h3 class="card-title"><span class="badge ice">Fig. 4</span>品牌保值率 × 稳定性四象限</h3>
+            <div class="segmented" role="group" aria-label="品牌阵营">
+              <button class="seg-btn active" data-camp="all" type="button">全部</button>
+              <button class="seg-btn" data-camp="ice" type="button">传统主力</button>
+              <button class="seg-btn" data-camp="nev" type="button">新能源活跃</button>
+            </div>
+          </div>
+          <div id="brandMatrixChart" class="chart-lg"></div>
+          <div class="stat-pills-row">
+            <span class="stat-pill">点击任意气泡直接设为右侧对比品牌</span>
+          </div>
+        </div>
+
+        <!-- Live SQLite Brand vs Brand PK -->
+        <div class="card">
+          <div class="card-top">
+            <h3 class="card-title"><span class="badge bev">PK</span>双品牌实证衰减曲线对比</h3>
+            <div class="brand-vs-bar">
+              <select id="brandSelectA" class="select-input" aria-label="选择品牌A"></select>
+              <span class="vs-tag">VS</span>
+              <select id="brandSelectB" class="select-input" aria-label="选择品牌B"></select>
+            </div>
+          </div>
+          <div id="brandCompareChart" class="chart-lg"></div>
+          <div class="vs-kpis">
+            <div class="vs-card">
+              <div><span id="vsNameA" class="badge ice">--</span></div>
+              <div class="tabular"><strong id="vsRateA">--</strong> · <span id="vsCntA" style="color:var(--ink-muted)">--</span></div>
+            </div>
+            <div class="vs-card">
+              <div><span id="vsNameB" class="badge bev">--</span></div>
+              <div class="tabular"><strong id="vsRateB">--</strong> · <span id="vsCntB" style="color:var(--ink-muted)">--</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         TAB 4: 决策模拟器 (Interactive TCO & Crossover Curve Lab)
+         ================================================================== -->
+    <section id="panel-simulator" class="tab-panel" role="tabpanel">
+      <div class="panel-head">
+        <h2 class="panel-title">全生命周期残值与净持有成本（TCO）决策模拟器</h2>
+        <div class="segmented" role="group" aria-label="补能成本情景">
+          <button class="seg-btn active" data-energy-scene="home" type="button">家充情景 (¥0.12/km)</button>
+          <button class="seg-btn" data-energy-scene="public" type="button">公共快充 (¥0.24/km)</button>
+          <button class="seg-btn" data-energy-scene="highoil" type="button">高油价 (¥0.78/km)</button>
+        </div>
+      </div>
+
+      <div class="grid-sim">
+        <div class="card">
+          <h3 class="card-title" style="margin-bottom: 22px;">用车参数调节</h3>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <label class="slider-title" for="budgetRange">新车预算</label>
+              <span id="budgetVal" class="slider-val">22 万元</span>
+            </div>
+            <input id="budgetRange" type="range" min="10" max="60" step="1" value="22" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <label class="slider-title" for="yearsRange">持有年限</label>
+              <span id="yearsVal" class="slider-val">4 年</span>
+            </div>
+            <input id="yearsRange" type="range" min="1" max="8" step="1" value="4" />
+          </div>
+
+          <div class="slider-block">
+            <div class="slider-head">
+              <label class="slider-title" for="mileageRange">年均里程</label>
+              <span id="mileageVal" class="slider-val">2.0 万km/年</span>
+            </div>
+            <input id="mileageRange" type="range" min="8" max="40" step="1" value="20" />
+          </div>
+
+          <div class="stat-pills-row">
+            <span id="sceneCostTag" class="stat-pill">油 ¥0.62 · 混 ¥0.34 · 电 ¥0.12 /km</span>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="sim-cards">
+            <div id="simBoxIce" class="sim-box">
+              <div class="formula-pill-top"><span class="badge ice">燃油 ICE</span><span id="simIceRate" class="tabular">--</span></div>
+              <div id="simIceResale" class="sim-big">--</div>
+              <div class="sim-line"><span>折旧</span><strong id="simIceDep" class="tabular">--</strong></div>
+              <div class="sim-line"><span>净总成本</span><strong id="simIceTotal" class="tabular">--</strong></div>
+            </div>
+            <div id="simBoxHev" class="sim-box">
+              <div class="formula-pill-top"><span class="badge hev">混动/插混</span><span id="simHevRate" class="tabular">--</span></div>
+              <div id="simHevResale" class="sim-big">--</div>
+              <div class="sim-line"><span>折旧</span><strong id="simHevDep" class="tabular">--</strong></div>
+              <div class="sim-line"><span>净总成本</span><strong id="simHevTotal" class="tabular">--</strong></div>
+            </div>
+            <div id="simBoxBev" class="sim-box">
+              <div class="formula-pill-top"><span class="badge bev">纯电 BEV</span><span id="simBevRate" class="tabular">--</span></div>
+              <div id="simBevResale" class="sim-big">--</div>
+              <div class="sim-line"><span>折旧</span><strong id="simBevDep" class="tabular">--</strong></div>
+              <div class="sim-line"><span>净总成本</span><strong id="simBevTotal" class="tabular">--</strong></div>
+            </div>
+          </div>
+
+          <div class="card-top" style="margin-bottom:8px;">
+            <span style="font-weight:700;font-size:0.92rem;">1–8 年累计净成本（折旧 + 能耗）动态拐点曲线</span>
+            <div class="segmented" role="group" aria-label="模拟器视图">
+              <button class="seg-btn active" data-sim-view="trajectory" type="button">成本拐点曲线</button>
+              <button class="seg-btn" data-sim-view="breakdown" type="button">当前成本构成</button>
+            </div>
+          </div>
+          <div id="simChart" class="chart-md"></div>
+          <div id="simVerdictText" class="verdict-banner">测算中...</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================================================================
+         TAB 5: 车源数据库 (Live SQLite 13,775-Car Explorer)
+         ================================================================== -->
+    <section id="panel-explorer" class="tab-panel" role="tabpanel">
+      <div class="panel-head">
+        <h2 class="panel-title">SQLite 实采车源在线探索</h2>
+        <div class="controls-row">
+          <button id="openGalleryBtn2" class="btn" type="button">科研图集 (8张 300DPI &amp; PyEcharts)</button>
+          <a href="/api/export/clean.csv" class="btn btn-primary">导出 CSV</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-top">
+          <div class="controls-row">
+            <div class="segmented" role="group" aria-label="能源过滤">
+              <button class="seg-btn active" data-filter-type="all" type="button">全部</button>
+              <button class="seg-btn" data-filter-type="ICE" type="button">燃油</button>
+              <button class="seg-btn" data-filter-type="HEV_PHEV" type="button">混动</button>
+              <button class="seg-btn" data-filter-type="BEV" type="button">纯电</button>
+            </div>
+            <div class="segmented" role="group" aria-label="价位过滤">
+              <button class="seg-btn active" data-filter-tier="all" type="button">全价位</button>
+              <button class="seg-btn" data-filter-tier="budget" type="button">&lt;15万</button>
+              <button class="seg-btn" data-filter-tier="mid" type="button">15–30万</button>
+              <button class="seg-btn" data-filter-tier="luxury" type="button">30万+</button>
+            </div>
+          </div>
+          <input id="sampleSearch" class="search-input" type="search" placeholder="搜索品牌、车型或地区..." aria-label="搜索车源" />
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>车型</th>
+                <th>能源</th>
+                <th class="sortable" data-sort="car_age_years">车龄 ↕</th>
+                <th class="sortable" data-sort="mileage_wan_km">里程 ↕</th>
+                <th class="sortable" data-sort="msrp_cny_wan">指导价 ↕</th>
+                <th class="sortable" data-sort="price_cny_wan">二手价 ↕</th>
+                <th class="sortable" data-sort="retention_rate_pct">保值率 ↕</th>
+                <th>地区</th>
+              </tr>
+            </thead>
+            <tbody id="sampleTableBody"></tbody>
+          </table>
+        </div>
+
+        <div class="pager">
+          <div id="pagerInfo" class="tabular">匹配：-- 条（点击行查看详情）</div>
+          <div class="controls-row">
+            <button id="prevPageBtn" class="btn" type="button" disabled>上一页</button>
+            <span id="pageIndicator" class="tabular">1 / 1</span>
+            <button id="nextPageBtn" class="btn" type="button" disabled>下一页</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal 1: Single Car Detail Inspector -->
+  <div id="carModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="carModalTitle">
+    <div class="modal-box narrow">
+      <div class="modal-head">
+        <h3 id="carModalTitle" class="card-title">车源实证详情</h3>
+        <button id="closeCarModal" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div id="carModalBody"></div>
+    </div>
+  </div>
+
+  <!-- Modal 2: 300-DPI Matplotlib & PyEcharts Archive -->
+  <div id="galleryModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="galleryModalTitle">
+    <div class="modal-box">
+      <div class="modal-head">
+        <h3 id="galleryModalTitle" class="card-title">科研图表集（Matplotlib 300 DPI &amp; PyEcharts）</h3>
+        <button id="closeGalleryModal" class="icon-btn" type="button" aria-label="关闭">✕</button>
+      </div>
+      <div class="controls-row" style="margin-bottom:16px;">
+        <a href="/figures/pyecharts/01_decay_curves_pyecharts.html" target="_blank" class="btn">PyEcharts 衰减曲线 ↗</a>
+        <a href="/figures/pyecharts/02_marginal_drop_pyecharts.html" target="_blank" class="btn">PyEcharts 边际折损 ↗</a>
+        <a href="/figures/pyecharts/03_bev_heatmap_pyecharts.html" target="_blank" class="btn">PyEcharts 纯电热力图 ↗</a>
+      </div>
+      <div class="gallery-grid">
+        <a class="fig-card" href="/figures/fig01_cleaning_and_composition.png" target="_blank"><img src="/figures/fig01_cleaning_and_composition.png" alt="Fig.1" loading="lazy" /><div class="fig-card-cap">Fig. 1 数据清洗漏斗与分层样本</div></a>
+        <a class="fig-card" href="/figures/fig02_depreciation_curves_fit.png" target="_blank"><img src="/figures/fig02_depreciation_curves_fit.png" alt="Fig.2" loading="lazy" /><div class="fig-card-cap">Fig. 2 1–8年衰减曲线与指数拟合</div></a>
+        <a class="fig-card" href="/figures/fig03_price_tier_curves.png" target="_blank"><img src="/figures/fig03_price_tier_curves.png" alt="Fig.3" loading="lazy" /><div class="fig-card-cap">Fig. 3 分价格带交互效应对比</div></a>
+        <a class="fig-card" href="/figures/fig04_marginal_and_gap.png" target="_blank"><img src="/figures/fig04_marginal_and_gap.png" alt="Fig.4" loading="lazy" /><div class="fig-card-cap">Fig. 4 年度边际折损与剪刀差</div></a>
+        <a class="fig-card" href="/figures/fig05_boxplot_dispersion.png" target="_blank"><img src="/figures/fig05_boxplot_dispersion.png" alt="Fig.5" loading="lazy" /><div class="fig-card-cap">Fig. 5 关键车龄箱线图检验</div></a>
+        <a class="fig-card" href="/figures/fig06_mileage_age_heatmap.png" target="_blank"><img src="/figures/fig06_mileage_age_heatmap.png" alt="Fig.6" loading="lazy" /><div class="fig-card-cap">Fig. 6 车龄×里程二维热力曲面</div></a>
+        <a class="fig-card" href="/figures/fig07_ols_and_rf_importance.png" target="_blank"><img src="/figures/fig07_ols_and_rf_importance.png" alt="Fig.7" loading="lazy" /><div class="fig-card-cap">Fig. 7 OLS 归因与随机森林重要性</div></a>
+        <a class="fig-card" href="/figures/fig08_brand_quadrant.png" target="_blank"><img src="/figures/fig08_brand_quadrant.png" alt="Fig.8" loading="lazy" /><div class="fig-card-cap">Fig. 8 品牌保值率×稳定性四象限</div></a>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>

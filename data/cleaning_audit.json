@@ -1,0 +1,40 @@
+{
+  "catalog_models_crawled": 1711,
+  "catalog_with_msrp": 1302,
+  "step0_raw_crawled": 15697,
+  "step1_valid_fields": 15519,
+  "step2_removed_accident_cars": 136,
+  "step2_after_no_accident": 15383,
+  "msrp_match_breakdown": {
+    "catalog_exact": 12973,
+    "official_supp": 1083,
+    "catalog_fuzzy": 1037,
+    "unmatched": 288,
+    "catalog_model": 2
+  },
+  "step3_after_msrp_match": 15095,
+  "step4_after_ratio_bounds": 14087,
+  "step5_iqr_removed": 312,
+  "step5_final_clean": 13775,
+  "energy_counts_clean": {
+    "ICE": 4810,
+    "HEV_PHEV": 4619,
+    "BEV": 4346
+  },
+  "age_counts_clean": {
+    "1": 1814,
+    "2": 1954,
+    "3": 1964,
+    "4": 2223,
+    "5": 1645,
+    "6": 1380,
+    "7": 1408,
+    "8": 1387
+  },
+  "tier_counts_clean": {
+    "经济代步 (<15万)": 6440,
+    "中端主流 (15-30万)": 5542,
+    "豪华高端 (30万+)": 1793
+  },
+  "fx_rate_100jpy_to_cny": 4.65
+}

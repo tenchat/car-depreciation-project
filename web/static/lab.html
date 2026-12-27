@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>在线 Python 代码实验室 · 车值计量实验室</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./assets/codemirror/codemirror.min.css" />
+  <link rel="stylesheet" href="./assets/katex/katex.min.css" />
+  <style>
+    :root {
+      --bg-canvas: #F4F7FB;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EAF0F7;
+      --bg-elevated: #F8FAFD;
+      --bg-nav: rgba(255, 255, 255, 0.90);
+      --dot-grid: rgba(30, 64, 175, 0.055);
+
+      --ink-primary: #0F172A;
+      --ink-secondary: #475569;
+      --ink-muted: #64748B;
+      --border: #DDE5F0;
+      --border-strong: #C3D1E3;
+
+      --ice-color: #1E40AF;
+      --ice-dark: #1E3A8A;
+      --ice-bg: rgba(30, 64, 175, 0.09);
+      --ice-border: rgba(30, 64, 175, 0.28);
+
+      --bev-color: #0D9488;
+      --bev-bg: rgba(13, 148, 136, 0.10);
+      --bev-border: rgba(13, 148, 136, 0.30);
+
+      --warn-color: #B45309;
+      --warn-bg: #FFFBEB;
+      --warn-border: #FDE68A;
+
+      --err-color: #C2410C;
+      --err-bg: #FFF7ED;
+      --err-border: #FDBA74;
+
+      --font-sans: 'Inter', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+      --font-mono: 'JetBrains Mono', Consolas, 'Courier New', monospace;
+      --radius: 14px;
+      --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04), 0 10px 26px -14px rgba(15, 23, 42, 0.08);
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #070E1A;
+      --bg-surface: #0F1A2D;
+      --bg-subtle: #16253E;
+      --bg-elevated: #132138;
+      --bg-nav: rgba(11, 20, 36, 0.90);
+      --dot-grid: rgba(96, 165, 250, 0.075);
+
+      --ink-primary: #EEF4FB;
+      --ink-secondary: #9CB2CE;
+      --ink-muted: #7690B0;
+      --border: rgba(148, 184, 230, 0.14);
+      --border-strong: rgba(148, 184, 230, 0.28);
+
+      --ice-color: #60A5FA;
+      --ice-dark: #3B82F6;
+      --ice-bg: rgba(96, 165, 250, 0.15);
+      --ice-border: rgba(96, 165, 250, 0.36);
+
+      --bev-color: #2DD4BF;
+      --bev-bg: rgba(45, 212, 191, 0.14);
+      --bev-border: rgba(45, 212, 191, 0.34);
+
+      --warn-color: #FBBF24;
+      --warn-bg: rgba(251, 191, 36, 0.12);
+      --warn-border: rgba(251, 191, 36, 0.30);
+
+      --err-color: #FB923C;
+      --err-bg: rgba(251, 146, 60, 0.12);
+      --err-border: rgba(251, 146, 60, 0.34);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      line-height: 1.65;
+      color: var(--ink-primary);
+      background-color: var(--bg-canvas);
+      background-image: radial-gradient(var(--dot-grid) 1px, transparent 1px);
+      background-size: 24px 24px;
+      padding-bottom: 64px;
+    }
+
+    /* Unified Single-Line Scientific Header */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: var(--bg-nav);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 64px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+      white-space: nowrap;
+    }
+    .brand-icon {
+      width: 34px; height: 34px;
+      border-radius: 9px;
+      background: var(--ice-bg);
+      border: 1px solid var(--ice-border);
+      color: var(--ice-color);
+      display: grid;
+      place-items: center;
+    }
+    .brand-name { font-weight: 700; font-size: 1rem; }
+    .brand-sub { font-family: var(--font-mono); font-size: 0.7rem; color: var(--ink-muted); }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+    }
+    .kernel-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 600;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+    }
+    .kernel-pill.loading { color: var(--warn-color); background: var(--warn-bg); border-color: var(--warn-border); }
+    .kernel-pill.ready { color: var(--bev-color); background: var(--bev-bg); border-color: var(--bev-border); }
+    .kernel-pill.error { color: var(--err-color); background: var(--err-bg); border-color: var(--err-border); }
+    .dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+    .kernel-pill.loading .dot { animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+    .nav-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-size: 0.84rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+    .nav-btn:hover { border-color: var(--ice-color); color: var(--ice-color); }
+
+    .icon-btn {
+      width: 36px; height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--ice-color); color: var(--ice-color); }
+
+    /* Main Layout */
+    .shell {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 24px 24px 0;
+    }
+
+    .toolbar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .book-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: var(--bg-subtle);
+      padding: 4px;
+      border-radius: 10px;
+    }
+    .book-tab {
+      border: none;
+      background: transparent;
+      color: var(--ink-secondary);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 160ms ease;
+    }
+    .book-tab:hover { color: var(--ink-primary); }
+    .book-tab.active {
+      background: var(--bg-surface);
+      color: var(--ice-color);
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.10);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .action-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 8px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      font-size: 0.83rem;
+      font-weight: 600;
+      padding: 7px 13px;
+      cursor: pointer;
+      transition: all 150ms ease;
+    }
+    .btn:hover { border-color: var(--ice-color); color: var(--ice-color); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-primary {
+      background: var(--ice-color);
+      color: #FFFFFF;
+      border-color: var(--ice-color);
+    }
+    [data-theme="dark"] .btn-primary { color: #070E1A; }
+    .btn-primary:hover { filter: brightness(1.08); color: #FFFFFF; }
+    [data-theme="dark"] .btn-primary:hover { color: #070E1A; }
+
+    .shortcut-hint {
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+    }
+
+    .file-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+    }
+    .file-badge.has-files { background: var(--bev-color); color: #FFFFFF; }
+
+    /* Notebook Cells */
+    .notebook {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .md-cell {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--ice-color);
+      border-radius: var(--radius);
+      padding: 18px 22px;
+      box-shadow: var(--shadow-card);
+    }
+    .md-cell h2 { margin: 0 0 8px; font-size: 1.15rem; color: var(--ink-primary); }
+    .md-cell p { margin: 6px 0; color: var(--ink-secondary); }
+    .md-cell ol, .md-cell ul { margin: 6px 0 6px 20px; padding: 0; color: var(--ink-secondary); }
+    .md-cell li { margin: 3px 0; }
+    .md-cell blockquote {
+      margin: 10px 0 2px;
+      padding: 9px 14px;
+      border-left: 3px solid var(--bev-color);
+      background: var(--bev-bg);
+      border-radius: 0 8px 8px 0;
+      color: var(--ink-primary);
+      font-size: 0.88rem;
+    }
+    .md-cell code {
+      font-family: var(--font-mono);
+      font-size: 0.85em;
+      background: var(--ice-bg);
+      color: var(--ice-color);
+      padding: 1px 6px;
+      border-radius: 5px;
+    }
+    .md-cell .katex { font-size: 1.02em; color: var(--ink-primary); }
+
+    /* Code Cell */
+    .code-cell {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      transition: border-color 160ms ease, box-shadow 160ms ease;
+    }
+    .code-cell:focus-within {
+      border-color: var(--ice-color);
+      box-shadow: 0 0 0 3px var(--ice-bg);
+    }
+    .code-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+    }
+    .code-meta {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+    }
+    .exec-badge {
+      display: inline-block;
+      min-width: 36px;
+      text-align: center;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: var(--bg-subtle);
+      color: var(--ink-secondary);
+      font-weight: 700;
+    }
+    .exec-badge.running { background: var(--warn-bg); color: var(--warn-color); }
+    .exec-badge.done { background: var(--bev-bg); color: var(--bev-color); }
+    .exec-badge.err { background: var(--err-bg); color: var(--err-color); }
+
+    .code-btns { display: flex; align-items: center; gap: 6px; }
+    .btn-run {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      background: var(--ice-color);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 7px;
+      padding: 6px 13px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    [data-theme="dark"] .btn-run { color: #070E1A; }
+    .btn-run:hover { filter: brightness(1.08); }
+    .btn-run:disabled { opacity: 0.5; cursor: wait; }
+    .btn-mini {
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-strong);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-mini:hover { color: var(--ice-color); border-color: var(--ice-color); }
+
+    /* CodeMirror Scientific Theme */
+    .CodeMirror {
+      height: auto;
+      font-family: var(--font-mono);
+      font-size: 13.5px;
+      line-height: 1.62;
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      padding: 6px 0;
+    }
+    .CodeMirror-scroll { min-height: 76px; max-height: 580px; }
+    .CodeMirror-gutters {
+      background: var(--bg-elevated);
+      border-right: 1px solid var(--border);
+    }
+    .CodeMirror-linenumber { color: var(--ink-muted); font-size: 12px; padding: 0 8px; }
+    .CodeMirror-cursor { border-left: 2px solid var(--ice-color); }
+    .cm-s-default .cm-keyword { color: #6D28D9; font-weight: 600; }
+    .cm-s-default .cm-def { color: #1E40AF; font-weight: 600; }
+    .cm-s-default .cm-builtin { color: #0D9488; }
+    .cm-s-default .cm-string, .cm-s-default .cm-string-2 { color: #C2410C; }
+    .cm-s-default .cm-number { color: #0369A1; }
+    .cm-s-default .cm-comment { color: #64748B; font-style: italic; }
+    [data-theme="dark"] .cm-s-default .cm-keyword { color: #C4B5FD; }
+    [data-theme="dark"] .cm-s-default .cm-def { color: #93C5FD; }
+    [data-theme="dark"] .cm-s-default .cm-builtin { color: #2DD4BF; }
+    [data-theme="dark"] .cm-s-default .cm-string, [data-theme="dark"] .cm-s-default .cm-string-2 { color: #FDBA74; }
+    [data-theme="dark"] .cm-s-default .cm-number { color: #7DD3FC; }
+    [data-theme="dark"] .cm-s-default .cm-variable, [data-theme="dark"] .cm-s-default .cm-variable-2 { color: #EEF4FB; }
+
+    /* Output Area */
+    .cell-output {
+      display: none;
+      border-top: 1px solid var(--border);
+      background: var(--bg-elevated);
+      padding: 13px 16px;
+    }
+    .cell-output.has-content { display: block; }
+    .out-label {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .out-stdout {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.56;
+      color: var(--ink-primary);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .out-info {
+      font-size: 0.84rem;
+      color: var(--warn-color);
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      border-radius: 8px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+    }
+    .out-error {
+      margin: 6px 0 0;
+      padding: 10px 12px;
+      border-radius: 8px;
+      background: var(--err-bg);
+      border: 1px solid var(--err-border);
+      color: var(--err-color);
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      white-space: pre-wrap;
+    }
+    .out-images { display: flex; flex-direction: column; gap: 12px; margin-top: 10px; }
+    .out-images img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+    }
+    .out-files-bar {
+      margin-top: 10px;
+      padding: 8px 12px;
+      border-radius: 8px;
+      background: var(--ice-bg);
+      border: 1px solid var(--ice-border);
+      font-size: 0.82rem;
+      color: var(--ice-color);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+    .out-file-chip {
+      border: 1px solid var(--ice-border);
+      background: var(--bg-surface);
+      color: var(--ice-color);
+      border-radius: 6px;
+      padding: 3px 9px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .out-file-chip:hover { background: var(--ice-color); color: #FFFFFF; }
+
+    /* Virtual Filesystem Explorer Modal */
+    .fs-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(7, 14, 26, 0.56);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .fs-modal-backdrop.open { display: flex; }
+    .fs-modal {
+      width: min(980px, 100%);
+      height: min(620px, 86vh);
+      background: var(--bg-surface);
+      border-radius: 16px;
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.30);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .fs-modal-head {
+      padding: 14px 18px;
+      background: var(--bg-elevated);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .fs-modal-head h2 { margin: 0; font-size: 1rem; }
+    .fs-modal-body {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 300px 1fr;
+      min-height: 0;
+    }
+    .fs-list-pane {
+      border-right: 1px solid var(--border);
+      overflow-y: auto;
+      padding: 12px;
+      background: var(--bg-elevated);
+    }
+    .fs-dir-title {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      padding: 6px 8px 4px;
+    }
+    .fs-item {
+      width: 100%;
+      text-align: left;
+      border: 1px solid transparent;
+      background: transparent;
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      color: var(--ink-primary);
+    }
+    .fs-item:hover { background: var(--bg-subtle); }
+    .fs-item.active { background: var(--ice-bg); border-color: var(--ice-border); }
+    .fs-item-name { font-family: var(--font-mono); font-size: 0.8rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .fs-item-meta { display: flex; align-items: center; gap: 5px; font-size: 0.72rem; color: var(--ink-muted); flex-shrink: 0; }
+    .fs-tag { padding: 1px 6px; border-radius: 4px; font-size: 0.68rem; font-weight: 700; }
+    .fs-tag.new { background: var(--bev-bg); color: var(--bev-color); }
+    .fs-tag.mod { background: var(--warn-bg); color: var(--warn-color); }
+    .fs-preview-pane { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+    .fs-preview-head {
+      padding: 10px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-elevated);
+    }
+    .fs-preview-path { font-family: var(--font-mono); font-size: 0.8rem; color: var(--ink-muted); word-break: break-all; }
+    .fs-preview-body { flex: 1; overflow: auto; padding: 14px 16px; }
+    .fs-preview-pre { margin: 0; font-family: var(--font-mono); font-size: 12.5px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; color: var(--ink-primary); }
+    .fs-empty { color: var(--ink-muted); font-size: 0.88rem; text-align: center; padding: 40px 20px; }
+
+    .back-to-top {
+      position: fixed; right: 24px; bottom: 24px; z-index: 40;
+      width: 42px; height: 42px; border-radius: 50%;
+      border: 1px solid var(--border-strong); background: var(--bg-surface);
+      color: var(--ice-color); font-size: 1.1rem; font-weight: 700;
+      display: grid; place-items: center; cursor: pointer;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.14);
+      opacity: 0; pointer-events: none; transition: opacity 180ms ease;
+    }
+    .back-to-top.visible { opacity: 1; pointer-events: auto; }
+
+    @media (max-width: 768px) {
+      .brand-sub, .shortcut-hint { display: none; }
+      .fs-modal-body { grid-template-columns: 1fr; grid-template-rows: 200px 1fr; }
+      .fs-list-pane { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="header-inner">
+      <a class="brand" href="./index.html">
+        <span class="brand-icon" aria-hidden="true">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+            <polyline points="16 18 22 12 16 6"></polyline>
+            <polyline points="8 6 2 12 8 18"></polyline>
+          </svg>
+        </span>
+        <span class="brand-name">Python 全流程代码实验室</span>
+        <span class="brand-sub">Pyodide WebAssembly · AutoResidual</span>
+      </a>
+
+      <div class="header-actions">
+        <span class="kernel-pill loading" id="kernelPill">
+          <span class="dot"></span>
+          <span id="kernelText">正在加载 Python 内核与真实数据...</span>
+        </span>
+        <a class="nav-btn" href="./index.html">← 分析看板</a>
+        <button class="icon-btn" id="themeToggle" type="button" title="切换明暗主题" aria-label="切换主题">
+          <svg id="iconMoon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg id="iconSun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="toolbar">
+      <div class="book-tabs" id="bookTabs" role="tablist"></div>
+      <div class="toolbar-actions">
+        <div class="action-group">
+          <button class="btn btn-primary" id="runAllBtn" type="button">▶ 运行本节全部代码</button>
+          <button class="btn" id="clearOutBtn" type="button">清空输出</button>
+          <button class="btn" id="resetBookBtn" type="button">↺ 还原代码</button>
+          <button class="btn" id="filesBtn" type="button">虚拟文件 <span class="file-badge" id="fileBadge">0</span></button>
+        </div>
+        <span class="shortcut-hint">快捷键：代码框内按 Shift + Enter 运行</span>
+      </div>
+    </div>
+
+    <div class="notebook" id="notebook"></div>
+  </main>
+
+  <button class="back-to-top" id="backToTopBtn" type="button" aria-label="返回顶部">↑</button>
+
+  <!-- Virtual Filesystem Modal -->
+  <div class="fs-modal-backdrop" id="fsModalBackdrop" role="dialog" aria-modal="true" aria-label="虚拟文件浏览器">
+    <div class="fs-modal">
+      <div class="fs-modal-head">
+        <h2>浏览器虚拟文件系统（/home/pyodide）</h2>
+        <div class="action-group">
+          <button class="btn" id="fsRefreshBtn" type="button">刷新目录</button>
+          <button class="btn" id="fsCloseBtn" type="button">✕ 关闭</button>
+        </div>
+      </div>
+      <div class="fs-modal-body">
+        <div class="fs-list-pane" id="fsListPane"></div>
+        <div class="fs-preview-pane">
+          <div class="fs-preview-head">
+            <span class="fs-preview-path" id="fsPreviewPath">未选择文件</span>
+            <div class="action-group" id="fsPreviewActions" style="display:none;">
+              <button class="btn" id="fsDownloadBtn" type="button">⬇ 下载</button>
+              <button class="btn" id="fsDeleteBtn" type="button">删除</button>
+            </div>
+          </div>
+          <div class="fs-preview-body" id="fsPreviewBody">
+            <div class="fs-empty">点击左侧任意文件即可预览内容或下载至本地。</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./assets/katex/katex.min.js"></script>
+  <script src="./assets/codemirror/codemirror.min.js"></script>
+  <script src="./assets/codemirror/python.min.js"></script>
+  <script src="./assets/codemirror/matchbrackets.min.js"></script>
+  <script src="./lab-data.js"></script>
+  <script src="https://cdn.jsdelivr.net/pyodide/v0.27.2/full/pyodide.js"></script>
+  <script>
+    const BOOKS = window.LAB_NOTEBOOKS || [];
+    let currentBookId = BOOKS[0] ? BOOKS[0].id : '01';
+    const editedCodeMap = {};
+    let execCounter = 0;
+
+    let pyodide = null;
+    let pyodideReadyPromise = null;
+    let fsSnapshot = {};
+    let selectedFsPath = null;
+
+    const kernelPill = document.getElementById('kernelPill');
+    const kernelText = document.getElementById('kernelText');
+    const bookTabsEl = document.getElementById('bookTabs');
+    const notebookEl = document.getElementById('notebook');
+    const runAllBtn = document.getElementById('runAllBtn');
+    const clearOutBtn = document.getElementById('clearOutBtn');
+    const resetBookBtn = document.getElementById('resetBookBtn');
+    const filesBtn = document.getElementById('filesBtn');
+    const fileBadge = document.getElementById('fileBadge');
+    const fsModalBackdrop = document.getElementById('fsModalBackdrop');
+    const fsListPane = document.getElementById('fsListPane');
+    const fsPreviewPath = document.getElementById('fsPreviewPath');
+    const fsPreviewActions = document.getElementById('fsPreviewActions');
+    const fsPreviewBody = document.getElementById('fsPreviewBody');
+    const fsDownloadBtn = document.getElementById('fsDownloadBtn');
+    const fsDeleteBtn = document.getElementById('fsDeleteBtn');
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function formatBytes(n) {
+      if (n < 1024) return `${n} B`;
+      if (n < 1024 * 1024) return `${(n / 1024).toFixed(1)} KB`;
+      return `${(n / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function setKernelStatus(cls, text) {
+      kernelPill.className = 'kernel-pill ' + cls;
+      kernelText.textContent = text;
+    }
+
+    function scanVirtualFS() {
+      if (!pyodide) return [];
+      try {
+        const raw = pyodide.runPython(`
+import os, json
+_files = []
+for _root_dir in ['/home/pyodide', '/tmp']:
+    if not os.path.exists(_root_dir): continue
+    for _dp, _dns, _fns in os.walk(_root_dir):
+        _dns[:] = [d for d in _dns if not d.startswith('.')]
+        for _fn in sorted(_fns):
+            if _fn.startswith('.'): continue
+            _fp = os.path.join(_dp, _fn)
+            try:
+                _st = os.stat(_fp)
+                _files.append({'path': _fp, 'dir': _dp, 'name': _fn, 'size': int(_st.st_size), 'mtime': float(_st.st_mtime)})
+            except Exception: pass
+json.dumps(_files)
+`);
+        return JSON.parse(raw);
+      } catch {
+        return [];
+      }
+    }
+
+    function updateFileBadge(files) {
+      fileBadge.textContent = String(files.length);
+      fileBadge.classList.toggle('has-files', files.length > 0);
+    }
+
+    function renderFsModal(autoSelect = null) {
+      const files = scanVirtualFS();
+      updateFileBadge(files);
+      if (!files.length) {
+        fsListPane.innerHTML = `<div class="fs-empty">等待内核初始化挂载真实数据文件...</div>`;
+        selectedFsPath = null;
+        fsPreviewPath.textContent = '未选择文件';
+        fsPreviewActions.style.display = 'none';
+        fsPreviewBody.innerHTML = `<div class="fs-empty">点击左侧任意文件即可在线预览或下载。</div>`;
+        return;
+      }
+      if (autoSelect && files.some(f => f.path === autoSelect)) {
+        selectedFsPath = autoSelect;
+      } else if (!selectedFsPath || !files.some(f => f.path === selectedFsPath)) {
+        selectedFsPath = files[0].path;
+      }
+      const grouped = {};
+      files.forEach(f => { (grouped[f.dir] = grouped[f.dir] || []).push(f); });
+      fsListPane.innerHTML = '';
+      Object.keys(grouped).sort().forEach(dir => {
+        const dEl = document.createElement('div');
+        dEl.className = 'fs-dir-title';
+        dEl.textContent = dir;
+        fsListPane.appendChild(dEl);
+        grouped[dir].forEach(f => {
+          const st = fsSnapshot[f.path] ? fsSnapshot[f.path].status : '';
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'fs-item' + (f.path === selectedFsPath ? ' active' : '');
+          const tag = st === 'new' ? '<span class="fs-tag new">新建</span>' : (st === 'mod' ? '<span class="fs-tag mod">更新</span>' : '');
+          btn.innerHTML = `<span class="fs-item-name" title="${escapeHtml(f.path)}">${escapeHtml(f.name)}</span><span class="fs-item-meta">${tag}<span>${formatBytes(f.size)}</span></span>`;
+          btn.addEventListener('click', () => { selectedFsPath = f.path; renderFsModal(f.path); });
+          fsListPane.appendChild(btn);
+        });
+      });
+      renderFsPreview(selectedFsPath);
+    }
+
+    function renderFsPreview(path) {
+      if (!pyodide || !path) return;
+      fsPreviewPath.textContent = path;
+      fsPreviewActions.style.display = 'flex';
+      const lower = path.toLowerCase();
+      try {
+        const bytes = pyodide.FS.readFile(path);
+        if (/\.(png|jpg|jpeg|webp)$/.test(lower)) {
+          const url = URL.createObjectURL(new Blob([bytes], { type: 'image/png' }));
+          fsPreviewBody.innerHTML = `<img src="${url}" style="max-width:100%;border-radius:10px;border:1px solid var(--border);" alt="预览">`;
+        } else if (/\.(txt|csv|json|py|md|html|sql|log)$/.test(lower)) {
+          const text = new TextDecoder('utf-8').decode(bytes.slice(0, 65536));
+          const pre = document.createElement('pre');
+          pre.className = 'fs-preview-pre';
+          pre.textContent = text + (bytes.length > 65536 ? '\n\n... (文件较大，仅预览前 64 KB，可点击右上角下载完整文件)' : '');
+          fsPreviewBody.innerHTML = '';
+          fsPreviewBody.appendChild(pre);
+        } else {
+          const hex = Array.from(bytes.slice(0, 128)).map(b => b.toString(16).padStart(2, '0')).join(' ');
+          fsPreviewBody.innerHTML = `<div class="out-info">二进制文件（${formatBytes(bytes.length)}），点击右上角 <strong>⬇ 下载</strong> 可在本地查看。</div><pre class="fs-preview-pre">${hex} ...</pre>`;
+        }
+      } catch (err) {
+        fsPreviewBody.innerHTML = `<pre class="out-error">${escapeHtml(String(err))}</pre>`;
+      }
+    }
+
+    function openFsModal(targetPath = null) {
+      fsModalBackdrop.classList.add('open');
+      renderFsModal(targetPath);
+    }
+
+    async function initPyodide() {
+      if (pyodideReadyPromise) return pyodideReadyPromise;
+      pyodideReadyPromise = (async () => {
+        try {
+          setKernelStatus('loading', '正在启动 Python 3.12 内核...');
+          if (typeof loadPyodide !== 'function') {
+            throw new Error('未能加载 Pyodide WASM 运行时，请检查网络连接。');
+          }
+          pyodide = await loadPyodide({ indexURL: 'https://cdn.jsdelivr.net/pyodide/v0.27.2/full/' });
+
+          // 自动挂载真实项目数据快照至 /home/pyodide/data/
+          setKernelStatus('loading', '正在挂载真实二手车数据集...');
+          pyodide.FS.mkdirTree('/home/pyodide/data');
+          const dataFiles = ['sample_listing_page.html', 'lab_raw_cars.csv', 'lab_catalog_msrp.csv', 'lab_clean_cars.csv'];
+          await Promise.all(dataFiles.map(async fn => {
+            const resp = await fetch('./data/' + fn);
+            if (resp.ok) {
+              const buf = new Uint8Array(await resp.arrayBuffer());
+              pyodide.FS.writeFile('/home/pyodide/data/' + fn, buf);
+            }
+          }));
+
+          await pyodide.runPythonAsync(`
+import sys, io, base64, os, json
+_captured_figs = []
+def _patch_matplotlib():
+    try:
+        import matplotlib
+        matplotlib.use('Agg')
+        import matplotlib.pyplot as plt
+        if not getattr(plt, '_lab_patched', False):
+            def _custom_show(*args, **kwargs):
+                for num in plt.get_fignums():
+                    fig = plt.figure(num)
+                    buf = io.BytesIO()
+                    fig.savefig(buf, format='png', dpi=130, bbox_inches='tight')
+                    buf.seek(0)
+                    _captured_figs.append(base64.b64encode(buf.read()).decode('ascii'))
+                plt.close('all')
+            plt.show = _custom_show
+            plt._lab_patched = True
+    except Exception:
+        pass
+`);
+          updateFileBadge(scanVirtualFS());
+          setKernelStatus('ready', 'Python 3.12 · 真实数据已挂载就绪');
+          return pyodide;
+        } catch (err) {
+          setKernelStatus('error', 'Pyodide 内核加载失败');
+          throw err;
+        }
+      })();
+      return pyodideReadyPromise;
+    }
+
+    function renderMathInline(tex, displayMode = false) {
+      if (window.katex) {
+        try { return window.katex.renderToString(tex, { displayMode, throwOnError: false, strict: false }); }
+        catch {}
+      }
+      return `<code>${escapeHtml(tex)}</code>`;
+    }
+
+    function renderInline(text) {
+      // Extract math segments before escaping HTML
+      const tokens = [];
+      let s = text.replace(/\$\$([^$]+)\$\$/g, (_, expr) => {
+        tokens.push(renderMathInline(expr.trim(), true));
+        return `@@MATH${tokens.length - 1}@@`;
+      }).replace(/\$([^$]+)\$/g, (_, expr) => {
+        tokens.push(renderMathInline(expr.trim(), false));
+        return `@@MATH${tokens.length - 1}@@`;
+      });
+      s = escapeHtml(s);
+      s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+      s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+      s = s.replace(/@@MATH(\d+)@@/g, (_, idx) => tokens[Number(idx)]);
+      return s;
+    }
+
+    function renderMarkdown(md) {
+      const lines = md.split('\n');
+      let html = '', inUl = false, inOl = false;
+      const close = () => { if (inUl) { html += '</ul>'; inUl = false; } if (inOl) { html += '</ol>'; inOl = false; } };
+      for (const raw of lines) {
+        const line = raw.trim();
+        if (!line) { close(); continue; }
+        if (line.startsWith('## ')) { close(); html += `<h2>${renderInline(line.slice(3))}</h2>`; continue; }
+        if (line.startsWith('> ')) { close(); html += `<blockquote>${renderInline(line.slice(2))}</blockquote>`; continue; }
+        if (line.startsWith('$$') && line.endsWith('$$')) { close(); html += `<div style="margin:8px 0;">${renderMathInline(line.slice(2, -2).trim(), true)}</div>`; continue; }
+        if (/^[-*]\s+/.test(line)) { if (inOl) { html += '</ol>'; inOl = false; } if (!inUl) { html += '<ul>'; inUl = true; } html += `<li>${renderInline(line.replace(/^[-*]\s+/, ''))}</li>`; continue; }
+        if (/^\d+\.\s+/.test(line)) { if (inUl) { html += '</ul>'; inUl = false; } if (!inOl) { html += '<ol>'; inOl = true; } html += `<li>${renderInline(line.replace(/^\d+\.\s+/, ''))}</li>`; continue; }
+        close();
+        html += `<p>${renderInline(line)}</p>`;
+      }
+      close();
+      return html;
+    }
+
+    function renderTabs() {
+      bookTabsEl.innerHTML = '';
+      BOOKS.forEach(b => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'book-tab' + (b.id === currentBookId ? ' active' : '');
+        btn.textContent = b.shortTitle;
+        btn.addEventListener('click', () => {
+          currentBookId = b.id;
+          renderTabs();
+          renderNotebook();
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        bookTabsEl.appendChild(btn);
+      });
+    }
+
+    function getCurrentBook() {
+      return BOOKS.find(b => b.id === currentBookId) || BOOKS[0];
+    }
+
+    function renderNotebook() {
+      const book = getCurrentBook();
+      if (!book) return;
+      notebookEl.innerHTML = '';
+
+      book.cells.forEach((cell, idx) => {
+        if (cell.type === 'markdown') {
+          const sec = document.createElement('section');
+          sec.className = 'md-cell';
+          sec.innerHTML = renderMarkdown(cell.source);
+          notebookEl.appendChild(sec);
+          return;
+        }
+        const key = `${book.id}:${idx}`;
+        const codeText = editedCodeMap[key] !== undefined ? editedCodeMap[key] : cell.source;
+        const card = document.createElement('section');
+        card.className = 'code-cell';
+        card.innerHTML = `
+          <div class="code-head">
+            <div class="code-meta">
+              <span class="exec-badge" data-exec-badge>[ ]</span>
+              <span>Python</span>
+              <span data-exec-time></span>
+            </div>
+            <div class="code-btns">
+              <button class="btn-mini" type="button" data-copy-btn>复制</button>
+              <button class="btn-mini" type="button" data-reset-btn>↺ 还原</button>
+              <button class="btn-run" type="button" data-run-btn>▶ 运行</button>
+            </div>
+          </div>
+          <textarea class="code-editor" spellcheck="false"></textarea>
+          <div class="cell-output" data-output></div>
+        `;
+        const ta = card.querySelector('.code-editor');
+        ta.value = codeText;
+        let cm = null;
+        card._getCode = () => (cm ? cm.getValue() : ta.value);
+        card._setCode = val => { if (cm) cm.setValue(val); else ta.value = val; };
+
+        card.querySelector('[data-run-btn]').addEventListener('click', () => runCodeCell(card));
+        card.querySelector('[data-reset-btn]').addEventListener('click', () => { delete editedCodeMap[key]; card._setCode(cell.source); });
+        card.querySelector('[data-copy-btn]').addEventListener('click', async e => {
+          try { await navigator.clipboard.writeText(card._getCode()); e.target.textContent = '已复制'; setTimeout(() => e.target.textContent = '复制', 1100); } catch {}
+        });
+
+        notebookEl.appendChild(card);
+
+        if (typeof CodeMirror !== 'undefined') {
+          cm = CodeMirror.fromTextArea(ta, {
+            mode: 'python',
+            lineNumbers: true,
+            indentUnit: 4,
+            tabSize: 4,
+            matchBrackets: true,
+            viewportMargin: Infinity,
+            extraKeys: {
+              'Shift-Enter': () => runCodeCell(card),
+              'Ctrl-Enter': () => runCodeCell(card),
+              'Tab': ed => ed.replaceSelection('    ', 'end')
+            }
+          });
+          cm.on('change', () => { editedCodeMap[key] = cm.getValue(); });
+        }
+      });
+    }
+
+    async function ensurePackages(code, outEl) {
+      const pkgs = [
+        ['numpy', /\b(import\s+numpy|from\s+numpy)\b/],
+        ['pandas', /\b(import\s+pandas|from\s+pandas)\b/],
+        ['matplotlib', /\b(import\s+matplotlib|from\s+matplotlib)\b/],
+        ['scipy', /\b(import\s+scipy|from\s+scipy)\b/],
+        ['scikit-learn', /\b(import\s+sklearn|from\s+sklearn)\b/],
+        ['statsmodels', /\b(import\s+statsmodels|from\s+statsmodels)\b/],
+        ['beautifulsoup4', /\b(import\s+bs4|from\s+bs4)\b/],
+        ['lxml', /\b(lxml|import\s+lxml)\b/],
+        ['sqlite3', /\b(import\s+sqlite3)\b/]
+      ];
+      const need = pkgs.filter(([, re]) => re.test(code)).map(([name]) => name);
+      if (need.length) {
+        outEl.innerHTML = `<div class="out-info">正在加载科学计算库：${need.join(', ')}（首次加载后将自动缓存）...</div>`;
+        outEl.classList.add('has-content');
+        await pyodide.loadPackage(need);
+      }
+    }
+
+    async function runCodeCell(card) {
+      const badge = card.querySelector('[data-exec-badge]');
+      const timeEl = card.querySelector('[data-exec-time]');
+      const runBtn = card.querySelector('[data-run-btn]');
+      const outEl = card.querySelector('[data-output]');
+      const code = card._getCode();
+
+      runBtn.disabled = true;
+      badge.className = 'exec-badge running';
+      badge.textContent = '[*]';
+      timeEl.textContent = '';
+
+      const t0 = performance.now();
+      try {
+        await initPyodide();
+        await ensurePackages(code, outEl);
+
+        const beforeFiles = {};
+        scanVirtualFS().forEach(f => { beforeFiles[f.path] = f; });
+
+        await pyodide.runPythonAsync(`
+_captured_figs.clear()
+_patch_matplotlib()
+_stdout_buf = io.StringIO()
+_stderr_buf = io.StringIO()
+_orig_out, _orig_err = sys.stdout, sys.stderr
+sys.stdout, sys.stderr = _stdout_buf, _stderr_buf
+`);
+        let runErr = null;
+        try {
+          await pyodide.runPythonAsync(code);
+        } catch (err) {
+          runErr = err;
+        } finally {
+          await pyodide.runPythonAsync(`sys.stdout, sys.stderr = _orig_out, _orig_err`);
+        }
+
+        const stdoutText = pyodide.runPython('_stdout_buf.getvalue()');
+        const stderrText = pyodide.runPython('_stderr_buf.getvalue()');
+        const figs = JSON.parse(pyodide.runPython('json.dumps(_captured_figs)'));
+
+        const afterFiles = scanVirtualFS();
+        const touched = [];
+        const nextSnap = {};
+        afterFiles.forEach(f => {
+          const prev = beforeFiles[f.path];
+          if (!prev) { nextSnap[f.path] = { ...f, status: 'new' }; touched.push(nextSnap[f.path]); }
+          else if (prev.size !== f.size || prev.mtime !== f.mtime) { nextSnap[f.path] = { ...f, status: 'mod' }; touched.push(nextSnap[f.path]); }
+          else { nextSnap[f.path] = { ...f, status: '' }; }
+        });
+        fsSnapshot = nextSnap;
+        updateFileBadge(afterFiles);
+
+        const elapsed = ((performance.now() - t0) / 1000).toFixed(2) + 's';
+        execCounter += 1;
+        outEl.innerHTML = '';
+        outEl.classList.add('has-content');
+
+        const lbl = document.createElement('div');
+        lbl.className = 'out-label';
+        lbl.innerHTML = `<span>运行输出</span><span>${elapsed}</span>`;
+        outEl.appendChild(lbl);
+
+        if (stdoutText && stdoutText.trim()) {
+          const pre = document.createElement('pre');
+          pre.className = 'out-stdout';
+          pre.textContent = stdoutText;
+          outEl.appendChild(pre);
+        }
+        if (figs.length) {
+          const wrap = document.createElement('div');
+          wrap.className = 'out-images';
+          figs.forEach(b64 => {
+            const img = document.createElement('img');
+            img.src = 'data:image/png;base64,' + b64;
+            img.alt = 'Matplotlib Output';
+            wrap.appendChild(img);
+          });
+          outEl.appendChild(wrap);
+        }
+        if (touched.length) {
+          const bar = document.createElement('div');
+          bar.className = 'out-files-bar';
+          bar.innerHTML = `<span>新建/更新虚拟文件（点击预览）：</span>`;
+          touched.forEach(tf => {
+            const chip = document.createElement('button');
+            chip.type = 'button';
+            chip.className = 'out-file-chip';
+            chip.textContent = `${tf.status === 'new' ? '+' : '~'} ${tf.name}`;
+            chip.addEventListener('click', () => openFsModal(tf.path));
+            bar.appendChild(chip);
+          });
+          outEl.appendChild(bar);
+        }
+        if (runErr) {
+          badge.className = 'exec-badge err';
+          badge.textContent = '[!]';
+          const ePre = document.createElement('pre');
+          ePre.className = 'out-error';
+          ePre.textContent = String(runErr);
+          outEl.appendChild(ePre);
+        } else {
+          badge.className = 'exec-badge done';
+          badge.textContent = `[${execCounter}]`;
+          if (!stdoutText.trim() && !figs.length) {
+            const pre = document.createElement('pre');
+            pre.className = 'out-stdout';
+            pre.style.color = 'var(--ink-muted)';
+            pre.textContent = '（执行完成，无文本输出）';
+            outEl.appendChild(pre);
+          }
+        }
+        timeEl.textContent = elapsed;
+      } catch (outer) {
+        badge.className = 'exec-badge err';
+        badge.textContent = '[!]';
+        outEl.innerHTML = `<pre class="out-error">${escapeHtml(String(outer))}</pre>`;
+        outEl.classList.add('has-content');
+      } finally {
+        runBtn.disabled = false;
+      }
+    }
+
+    runAllBtn.addEventListener('click', async () => {
+      runAllBtn.disabled = true;
+      for (const card of notebookEl.querySelectorAll('.code-cell')) {
+        await runCodeCell(card);
+      }
+      runAllBtn.disabled = false;
+    });
+
+    clearOutBtn.addEventListener('click', () => {
+      notebookEl.querySelectorAll('[data-output]').forEach(el => { el.innerHTML = ''; el.classList.remove('has-content'); });
+      notebookEl.querySelectorAll('[data-exec-badge]').forEach(b => { b.className = 'exec-badge'; b.textContent = '[ ]'; });
+      notebookEl.querySelectorAll('[data-exec-time]').forEach(t => { t.textContent = ''; });
+    });
+
+    resetBookBtn.addEventListener('click', () => {
+      const b = getCurrentBook();
+      b.cells.forEach((_, i) => delete editedCodeMap[`${b.id}:${i}`]);
+      renderNotebook();
+    });
+
+    filesBtn.addEventListener('click', () => openFsModal());
+    document.getElementById('fsCloseBtn').addEventListener('click', () => fsModalBackdrop.classList.remove('open'));
+    document.getElementById('fsRefreshBtn').addEventListener('click', () => renderFsModal(selectedFsPath));
+    fsModalBackdrop.addEventListener('click', e => { if (e.target === fsModalBackdrop) fsModalBackdrop.classList.remove('open'); });
+    fsDownloadBtn.addEventListener('click', () => {
+      if (!pyodide || !selectedFsPath) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([pyodide.FS.readFile(selectedFsPath)]));
+      a.download = selectedFsPath.split('/').pop();
+      a.click();
+    });
+    fsDeleteBtn.addEventListener('click', () => {
+      if (!pyodide || !selectedFsPath) return;
+      try { pyodide.FS.unlink(selectedFsPath); delete fsSnapshot[selectedFsPath]; selectedFsPath = null; renderFsModal(); } catch {}
+    });
+
+    // Theme toggle
+    document.getElementById('themeToggle').addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      document.getElementById('iconSun').style.display = next === 'dark' ? 'block' : 'none';
+      document.getElementById('iconMoon').style.display = next === 'dark' ? 'none' : 'block';
+    });
+
+    const topBtn = document.getElementById('backToTopBtn');
+    window.addEventListener('scroll', () => topBtn.classList.toggle('visible', window.scrollY > 240), { passive: true });
+    topBtn.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+
+    renderTabs();
+    renderNotebook();
+    initPyodide().catch(() => {});
+  </script>
+</body>
+</html>
